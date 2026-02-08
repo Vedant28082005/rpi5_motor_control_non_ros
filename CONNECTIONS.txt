@@ -1,0 +1,117 @@
+========================================
+Raspberry Pi 5 Robot – Hardware Connections
+========================================
+
+This document describes all electrical connections used in:
+
+1) Non-ROS motor + encoder control (standalone Python)
+2) ROS 2 based robot_base project
+
+The hardware connections are IDENTICAL for both projects.
+Only the software layer differs.
+
+----------------------------------------
+HARDWARE USED
+----------------------------------------
+- Raspberry Pi 5
+- L298N Dual H-Bridge Motor Driver
+- 2 × DC Gear Motors with Quadrature Encoders
+- External Motor Power Supply (9–12V recommended)
+- Common Ground between RPi and L298N
+
+----------------------------------------
+IMPORTANT POWER NOTE
+----------------------------------------
+- DO NOT power motors from Raspberry Pi
+- Use external battery / adapter for motors
+- Raspberry Pi GND MUST be connected to L298N GND
+- This common ground is REQUIRED and SAFE
+
+----------------------------------------
+L298N MOTOR DRIVER CONNECTIONS
+----------------------------------------
+
+LEFT MOTOR (Motor A on L298N)
+----------------------------
+ENA   → Raspberry Pi GPIO 13 (PWM)
+IN1   → Raspberry Pi GPIO 5
+IN2   → Raspberry Pi GPIO 6
+OUT1  → Left motor terminal 1
+OUT2  → Left motor terminal 2
+
+RIGHT MOTOR (Motor B on L298N)
+-----------------------------
+ENB   → Raspberry Pi GPIO 18 (PWM)
+IN3   → Raspberry Pi GPIO 23
+IN4   → Raspberry Pi GPIO 24
+OUT3  → Right motor terminal 1
+OUT4  → Right motor terminal 2
+
+L298N POWER
+-----------
++12V  → External motor power +
+GND   → External motor power -
+GND   → Raspberry Pi GND (COMMON GROUND)
+
+----------------------------------------
+ENCODER CONNECTIONS
+----------------------------------------
+
+LEFT ENCODER
+------------
+Encoder A → Raspberry Pi GPIO 17
+Encoder B → Raspberry Pi GPIO 27
+Encoder VCC → 3.3V (or 5V if encoder supports it)
+Encoder GND → Raspberry Pi GND
+
+RIGHT ENCODER
+-------------
+Encoder A → Raspberry Pi GPIO 22
+Encoder B → Raspberry Pi GPIO 10
+Encoder VCC → 3.3V (or 5V if encoder supports it)
+Encoder GND → Raspberry Pi GND
+
+NOTE:
+- Encoder pins use internal pull-ups in software
+- Do NOT connect encoder outputs directly to motor power
+
+----------------------------------------
+GPIO NUMBERING
+----------------------------------------
+- BCM (Broadcom) numbering is used everywhere
+- Physical pin numbers are NOT used
+
+----------------------------------------
+SOFTWARE MAPPING SUMMARY
+----------------------------------------
+
+Motors:
+- motors.py handles GPIO and direction
+- Speed range: -1.0 to +1.0
+- Sign controls direction
+- Absolute value controls PWM duty cycle
+
+Encoders:
+- encoders.py counts quadrature pulses
+- Direction is determined using A/B phase difference
+
+Odometry:
+- odometry.py converts encoder counts → distance
+- Uses wheel diameter, wheel base, and encoder CPR
+
+ROS 2:
+- /cmd_vel (geometry_msgs/Twist) controls robot motion
+- /odom (nav_msgs/Odometry) publishes robot position
+- base_node.py acts as bridge between ROS and hardware
+
+----------------------------------------
+DESIGN PHILOSOPHY
+----------------------------------------
+- Hardware abstraction is separated from ROS
+- Changing pins only requires editing motors.py / encoders.py
+- Same hardware works for both ROS and non-ROS projects
+- ROS nodes never directly touch GPIO
+
+----------------------------------------
+END OF FILE
+----------------------------------------
